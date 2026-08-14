@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シンガポール＆バリ島 新婚旅行 5泊7日</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{
+    --paper:#F7F4EE;
+    --ink:#1B2321;
+    --ink-soft:#5B6560;
+    --line:#DAD4C6;
+
+    --c-urban:#1E3A4C;
+    --c-urban-soft:#EAF0F1;
+    --c-ocean:#0E7C7B;
+    --c-ocean-soft:#E7F3F1;
+    --c-jungle:#3E5B33;
+    --c-jungle-soft:#EEF2E6;
+    --c-dusk:#B5652E;
+    --c-dusk-soft:#F7ECDF;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== Hero ===== */
+  .hero{
+    position:relative;
+    padding:56px 24px 28px;
+    background:linear-gradient(120deg,var(--c-urban) 0%, var(--c-ocean) 38%, var(--c-jungle) 68%, var(--c-dusk) 100%);
+    color:#fff;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(circle at 85% 20%, rgba(255,255,255,0.10), transparent 45%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+    opacity:.8; font-weight:700; margin:0 0 14px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,6vw,44px);
+    line-height:1.15;
+    margin:0 0 14px;
+    letter-spacing:-.01em;
+  }
+  .hero p.lede{
+    max-width:640px;
+    font-size:15px;
+    line-height:1.7;
+    color:rgba(255,255,255,.86);
+    margin:0;
+  }
+
+  /* countdown */
+  .countdown{
+    margin-top:26px;
+    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+  }
+  .countdown .num{
+    font-family:'Fraunces',serif; font-weight:700; font-size:clamp(30px,7vw,46px);
+    line-height:1;
+  }
+  .countdown .unit{ font-size:13px; opacity:.85; }
+  .countdown .note{ font-size:12px; opacity:.7; margin-top:4px; width:100%; }
+
+  .arc{
+    display:flex; gap:4px; margin-top:24px; max-width:640px;
+  }
+  .arc-seg{
+    flex:1; height:6px; border-radius:3px; background:rgba(255,255,255,.28); position:relative;
+  }
+  .arc-labels{
+    display:flex; justify-content:space-between; max-width:640px; margin-top:10px;
+    font-size:11px; letter-spacing:.06em; color:rgba(255,255,255,.72);
+  }
+
+  /* ===== Sticky bar: clock + tabs ===== */
+  .tabbar-wrap{
+    position:sticky; top:0; z-index:20;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+  }
+  .clockbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:9px 16px; font-size:11.5px; color:var(--ink-soft);
+    border-bottom:1px dashed var(--line);
+    gap:10px; flex-wrap:wrap;
+  }
+  .clockbar .clocks{ display:flex; gap:14px; }
+  .clockbar b{ color:var(--ink); font-weight:700; }
+  .printbtn{
+    border:1px solid var(--line); background:#fff; color:var(--ink-soft);
+    font-family:'Manrope',sans-serif; font-weight:700; font-size:11px;
+    padding:5px 10px; border-radius:14px; cursor:pointer;
+  }
+  .printbtn:hover{ background:var(--paper); }
+
+  .tabbar{
+    display:flex; gap:4px; overflow-x:auto;
+    padding:14px 8px;
+    scrollbar-width:none;
+  }
+  .tabbar::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto;
+    border:none; background:transparent;
+    font-family:'Manrope',sans-serif;
+    font-weight:700; font-size:13px;
+    color:var(--ink-soft);
+    padding:9px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .18s ease, color .18s ease;
+  }
+  .tab .d{ display:block; font-family:'Fraunces',serif; font-weight:600; font-size:16px; }
+  .tab[data-phase="urban"].active{ background:var(--c-urban); color:#fff; }
+  .tab[data-phase="ocean"].active{ background:var(--c-ocean); color:#fff; }
+  .tab[data-phase="jungle"].active{ background:var(--c-jungle); color:#fff; }
+  .tab[data-phase="dusk"].active{ background:var(--c-dusk); color:#fff; }
+  .tab[data-phase="utility"]{ border:1px solid var(--line); }
+  .tab[data-phase="utility"].active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+
+  .day[data-phase="utility"] .day-kicker{ color:var(--ink-soft); }
+
+  /* ===== Day panels ===== */
+  main{ max-width:720px; margin:0 auto; padding:28px 20px 80px; }
+  .day{ display:none; }
+  .day.active{ display:block; animation:fade .35s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .day-head{ margin-bottom:22px; }
+  .day-kicker{ font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .day-title{
+    font-family:'Fraunces',serif; font-weight:600; font-size:24px; margin:4px 0 6px;
+  }
+  .day-sub{ font-size:13.5px; color:var(--ink-soft); line-height:1.6; }
+
+  .day[data-phase="urban"] .day-kicker{ color:var(--c-urban); }
+  .day[data-phase="ocean"] .day-kicker{ color:var(--c-ocean); }
+  .day[data-phase="jungle"] .day-kicker{ color:var(--c-jungle); }
+  .day[data-phase="dusk"] .day-kicker{ color:var(--c-dusk); }
+
+  .timeline{ position:relative; padding-left:26px; }
+  .timeline::before{
+    content:""; position:absolute; left:6px; top:6px; bottom:6px; width:2px;
+    background:var(--line);
+  }
+  .item{ position:relative; padding-bottom:26px; }
+  .item:last-child{ padding-bottom:0; }
+  .dot{
+    position:absolute; left:-26px; top:2px;
+    width:14px; height:14px; border-radius:50%;
+    background:#fff; border:2.5px solid var(--dot,var(--c-urban));
+  }
+  .item.flight .dot{ background:var(--dot,var(--c-urban)); }
+
+  .time{
+    font-family:'Fraunces',serif; font-weight:600; font-size:14px;
+    color:var(--ink); margin-bottom:3px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .localtag{
+    font-size:10px; font-weight:700; color:var(--ink-soft);
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+    padding:1px 7px;
+  }
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px;
+  }
+  .item.flight .card{
+    background:var(--tint,var(--c-urban-soft));
+    border-color:transparent;
+  }
+  .title-row{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    font-weight:700; font-size:14.5px; margin-bottom:5px;
+  }
+  .icon{ font-size:15px; }
+  .desc{ font-size:13.5px; line-height:1.7; color:#333; margin:0; }
+
+  .badge-reserve{
+    font-size:10px; font-weight:800; letter-spacing:.02em;
+    background:#FDECEA; color:#B3261E;
+    border-radius:10px; padding:1px 8px;
+  }
+
+  .maplink{
+    display:inline-flex; align-items:center; gap:5px;
+    margin-top:9px; margin-right:14px;
+    font-size:12px; font-weight:700;
+    color:var(--dot,var(--c-urban));
+    text-decoration:none;
+    border-bottom:1px solid currentColor;
+    padding-bottom:1px;
+  }
+  .maplink:hover{ opacity:.7; }
+  .maplink svg{ width:12px; height:12px; }
+  .addr{
+    margin-top:6px; font-size:11.5px; color:var(--ink-soft);
+    -webkit-user-select:text; user-select:text;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .addr .lbl{ font-weight:700; }
+  .copybtn{
+    border:1px solid var(--line); background:#fff;
+    font-family:'Manrope',sans-serif; font-weight:700; font-size:10.5px;
+    padding:2px 8px; border-radius:10px; cursor:pointer; color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .copybtn.done{ color:#0E7C7B; border-color:#0E7C7B; }
+
+  .notetoggle{
+    display:inline-flex; align-items:center; gap:5px;
+    margin-top:9px;
+    font-size:12px; font-weight:700;
+    color:var(--ink-soft);
+    background:none; border:none; cursor:pointer; padding:0;
+    border-bottom:1px dashed var(--ink-soft);
+  }
+  .notebox{ display:none; margin-top:10px; }
+  .notebox.open{ display:block; }
+  .notebox textarea{
+    width:100%; min-height:56px; resize:vertical;
+    font-family:'Manrope',sans-serif; font-size:12.5px; line-height:1.6;
+    border:1px solid var(--line); border-radius:8px; padding:8px 10px;
+    background:var(--paper); color:var(--ink);
+  }
+  .notebox .savestate{ font-size:10.5px; color:var(--ink-soft); margin-top:3px; height:14px; }
+
+  /* photo placeholder */
+  .photo-frame{
+    position:relative; width:100%; aspect-ratio:16/9;
+    border-radius:10px; overflow:hidden; margin:0 0 10px;
+    border:1.5px dashed var(--dot,var(--ink-soft));
+    background:var(--paper); cursor:pointer;
+  }
+  .photo-frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .photo-placeholder{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:3px;
+    color:var(--dot,var(--ink-soft));
+  }
+  .photo-placeholder .ph-icon{ font-size:20px; }
+  .photo-placeholder .ph-text{ font-size:11px; font-weight:700; }
+  .photo-placeholder .ph-place{ font-size:10px; opacity:.75; }
+
+  /* risk management */
+  .risk-card{
+    background:#fff; border:1px solid var(--line); border-left:4px solid var(--risk-color,var(--ink));
+    border-radius:10px; padding:14px 16px; margin-bottom:12px;
+  }
+  .risk-top{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; margin-bottom:4px; }
+  .risk-badge{
+    font-size:10.5px; font-weight:800; letter-spacing:.04em;
+    padding:2px 8px; border-radius:20px;
+    background:var(--risk-tint,#EEE); color:var(--risk-color,var(--ink));
+  }
+  .risk-body{ font-size:13px; line-height:1.7; color:#333; margin:0; }
+  .risk-body b{ color:var(--ink); }
+
+  /* checklist */
+  .check-group{ margin-bottom:26px; }
+  .check-group-title{
+    font-family:'Fraunces',serif; font-weight:600; font-size:15px; margin:0 0 10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .check-list{ list-style:none; margin:0; padding:0; }
+  .check-list li{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 4px; border-bottom:1px solid var(--line);
+    font-size:13.5px;
+  }
+  .check-list li:last-child{ border-bottom:none; }
+  .check-list input[type="checkbox"]{
+    width:18px; height:18px; flex:0 0 auto; accent-color:var(--ink); cursor:pointer;
+  }
+  .check-list label{ cursor:pointer; flex:1; }
+  .check-list input:checked + label{ color:var(--ink-soft); text-decoration:line-through; }
+
+  /* route map tab */
+  .route-section{ margin-bottom:28px; }
+  .route-section h3{
+    font-family:'Fraunces',serif; font-weight:600; font-size:16px; margin:0 0 4px;
+  }
+  .route-section .route-hint{ font-size:12.5px; color:var(--ink-soft); margin:0 0 12px; }
+  .route-list{ list-style:none; margin:0 0 12px; padding:0; }
+  .route-list li{
+    display:flex; align-items:center; gap:10px;
+    padding:8px 0; border-bottom:1px solid var(--line);
+    font-size:13px;
+  }
+  .route-list li .num{
+    width:20px; height:20px; border-radius:50%; flex:0 0 auto;
+    background:var(--paper); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:10.5px; font-weight:800; color:var(--ink-soft);
+  }
+  .routebtn{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--ink); color:#fff; text-decoration:none;
+    font-size:12.5px; font-weight:700;
+    padding:8px 14px; border-radius:20px;
+  }
+  .routebtn:hover{ opacity:.85; }
+
+  /* world map tab */
+  .worldmap-wrap{ margin-bottom:18px; }
+  #worldmap{
+    height:380px; width:100%; border-radius:14px; overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .map-legend{
+    display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; font-size:11.5px; color:var(--ink-soft);
+  }
+  .map-legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .map-legend .dot{
+    width:9px; height:9px; border-radius:50%; display:inline-block;
+  }
+  .leaflet-popup-content{ font-family:'Manrope',sans-serif; }
+  .popup-title{ font-weight:800; font-size:13px; margin:0 0 8px; }
+  .popup-actions{ display:flex; flex-direction:column; gap:6px; }
+  .popup-actions a{
+    display:block; text-align:center;
+    padding:7px 10px; border-radius:8px;
+    font-size:12px; font-weight:700; text-decoration:none;
+  }
+  .popup-actions a.maps{ background:var(--ink); color:#fff; }
+  .popup-actions a.site{ background:var(--paper); color:var(--ink); border:1px solid var(--line); }
+  .popup-actions .copybtn{ width:100%; }
+  .leaflet-popup-content{ min-width:190px; }
+
+  .sitelink{
+    display:inline-flex; align-items:center; gap:5px;
+    margin-top:9px; margin-right:14px;
+    font-size:12px; font-weight:700;
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-bottom:1px solid currentColor;
+    padding-bottom:1px;
+  }
+
+  .lock-overlay{
+    position:fixed; inset:0; z-index:9999;
+    background:linear-gradient(120deg,var(--c-urban) 0%, var(--c-ocean) 38%, var(--c-jungle) 68%, var(--c-dusk) 100%);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .lock-overlay.hidden{ display:none; }
+  .lock-card{
+    background:#fff; border-radius:18px; padding:32px 26px; max-width:320px; width:100%;
+    text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.3);
+  }
+  .lock-card .lock-icon{ font-size:28px; margin-bottom:10px; }
+  .lock-card h2{ font-family:'Fraunces',serif; font-weight:600; font-size:19px; margin:0 0 6px; }
+  .lock-card p{ font-size:12.5px; color:var(--ink-soft); margin:0 0 18px; line-height:1.6; }
+  .lock-card input{
+    width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:10px;
+    font-size:15px; text-align:center; margin-bottom:10px; font-family:'Manrope',sans-serif;
+    box-sizing:border-box;
+  }
+  .lock-card button{
+    width:100%; padding:11px; border:none; border-radius:10px;
+    background:var(--ink); color:#fff; font-weight:700; font-size:14px; cursor:pointer;
+    font-family:'Manrope',sans-serif;
+  }
+  .lock-error{ color:#B3261E; font-size:12px; margin-top:10px; min-height:16px; }
+
+  footer{
+    text-align:center; padding:26px 20px 60px;
+    font-size:11.5px; color:var(--ink-soft); line-height:1.8;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .day.active{ animation:none; }
+  }
+
+  @media print{
+    .hero, .tabbar-wrap{ display:none; }
+    .day{ display:block !important; page-break-before:always; }
+    .notebox{ display:block !important; }
+    main{ padding:0; max-width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h2>パスワードが必要です</h2>
+    <p>この旅程を見るにはパスワードを入力してください</p>
+    <input type="password" id="lockInput" placeholder="パスワード" autocomplete="off">
+    <button type="button" id="lockSubmit">開く</button>
+    <div class="lock-error" id="lockError"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <p class="eyebrow">Honeymoon Itinerary · 5泊7日</p>
+  <h1>シンガポール＆バリ島<br>新婚旅行 完全行程</h1>
+  <p class="lede">都会の刺激 → 海の開放感 → 森の静寂と極上スパ。ふたつの世界観を横断する、感情のグラデーションで設計した7日間。</p>
+  <div class="countdown" id="countdown"></div>
+  <div class="arc" id="arc"></div>
+  <div class="arc-labels">
+    <span>都会</span><span>海</span><span>森</span><span>黄昏</span>
+  </div>
+</div>
+
+<div class="tabbar-wrap">
+  <div class="clockbar">
+    <div class="clocks" id="clocks">読み込み中…</div>
+    <button class="printbtn" onclick="window.print()">🖨 印刷</button>
+  </div>
+  <div class="tabbar" id="tabbar"></div>
+</div>
+
+<main id="days"></main>
+
+<footer id="footer">地名をタップするとGoogleマップが開きます／メモとチェックリストは自動で保存されます</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============ 出発日（未設定の場合は下の行に日付を入れてください） ============ */
+/* 例: const DEPARTURE_DATE = new Date("2026-11-14T08:30:00+09:00"); */
+const DEPARTURE_DATE = null; // TODO: 出発日が決まったら ISO日時 に置き換えてください
+
+const DATA = [
+  {
+    day:1, phase:"urban", label:"Day 1", kicker:"シンガポール到着", title:"日本発 → シンガポール・夜景チェックイン",
+    sub:"成田/関空からシンガポールへ。到着後は屋台街でウェルカムドリンク。",
+    items:[
+      {time:"08:30–10:30", icon:"🛫", title:"空港手続き・出国", desc:"成田(NRT)または関空(KIX)。Webチェックインを事前完了させておく。"},
+      {time:"11:00–17:15", icon:"✈️", title:"SQ便搭乗（SQ637等）", desc:"飛行時間約6〜7時間。ハネムーン限定アニバーサリーケーキは事前リクエスト。", flight:true, reserve:true},
+      {time:"17:15–18:30", icon:"🛬", title:"チャンギ空港到着・入国", place:"Jewel Changi Airport, Singapore", lat:1.3644, lng:103.9915, site:"https://www.jewelchangiairport.com/en.html", desc:"人工滝「レイン・ボネックス」を横目に、SG Arrival Cardを提示して入国。"},
+      {time:"18:30–19:15", icon:"🚕", title:"市内移動・チェックイン", place:"Bugis, Singapore", lat:1.3006, lng:103.8559, desc:"Grab／MRTでブギス／シティホール周辺のホテルへ。"},
+      {time:"19:45–21:30", icon:"🍢", title:"ラウパサ", place:"Lau Pa Sat, Singapore", lat:1.2805, lng:103.8502, site:"https://www.laupasat.sg/", desc:"金融街の歴史的ホーカーセンター。サテ通りで炭火焼き串とタイガービールで乾杯。"},
+      {time:"22:00", icon:"🌙", title:"ホテル着・就寝", desc:"翌日のフルアタック観光に向け、十分な睡眠と水分補給を。"}
+    ]
+  },
+  {
+    day:2, phase:"urban", label:"Day 2", kicker:"シンガポール1日完全制覇", title:"シンガポール観光 → 深夜バリ島へ",
+    sub:"定番スポットを効率よく巡り、夜の便でバリ島へ移動。",
+    items:[
+      {time:"08:00–09:15", icon:"🦁", title:"マーライオン・パーク", place:"Merlion Park, Singapore", lat:1.2868, lng:103.8545, site:"https://www.visitsingapore.com/ja_jp/see-do-singapore/recreation-leisure/viewpoints/merlion-park/", desc:"混雑前の時間帯に訪問。マリーナベイ・サンズを背景に定番のトリック写真。"},
+      {time:"09:30–12:00", icon:"🌳", title:"ガーデンズ・バイ・ザ・ベイ", place:"Gardens by the Bay, Singapore", lat:1.2816, lng:103.8636, site:"https://www.gardensbythebay.com.sg", desc:"クラウド・フォレストとフラワー・ドームを観覧。冷房対策の羽織りものを。"},
+      {time:"12:30–14:00", icon:"🍗", title:"マクスウェル・フードセンター", place:"Maxwell Food Centre, Singapore", lat:1.2806, lng:103.8447, site:"https://www.singapura.jp/eat/hawker/s/maxwell-food-centre/", desc:"チャイナタウンの有名ホーカー。Tian Tian Hainanese Chicken Riceの絶品チキンライス。"},
+      {time:"14:30–16:30", icon:"🕌", title:"アラブストリート・ハジレーン", place:"Haji Lane, Singapore", lat:1.3006, lng:103.8590, site:"https://tripnote.jp/singapore/place-haji-lane", desc:"スルタン・モスク拝観後、カラフルな裏路地で香水ビンやアジアン雑貨を散策。"},
+      {time:"17:00–19:30", icon:"🍽️", title:"マリーナベイサンズ周辺ディナー", place:"Marina Bay Sands, Singapore", lat:1.2834, lng:103.8607, site:"https://www.marinabaysands.com", desc:"TWGの紅茶や小籠包を満喫。19:45〜の無料ショー「SPECTRA」をプロムナードから鑑賞。"},
+      {time:"20:00–20:45", icon:"🧳", title:"ホテル荷物回収 → チャンギ空港へ", desc:"Grabで荷物をピックアップし、ターミナル3の免税エリアを散策。"},
+      {time:"22:20–00:50", icon:"✈️", title:"SQ948便 → バリ島へ", desc:"飛行時間約2時間30分。デンパサール(DPS)到着後、送迎ドライバーと合流しスミニャックへ（1:40着）。", flight:true}
+    ]
+  },
+  {
+    day:3, phase:"ocean", label:"Day 3", kicker:"スミニャック", title:"街歩き＆スパ1回目＆サンセット",
+    sub:"移動の疲れをリセットしながら、洗練されたビーチタウンを満喫。",
+    items:[
+      {time:"09:30–11:00", icon:"🥐", title:"遅めの朝食・遅起", desc:"トロピカルフルーツたっぷりの朝食で、深夜移動の疲れを癒やす。"},
+      {time:"11:00–13:30", icon:"🛍️", title:"スミニャック・スクエア散策", place:"Seminyak Square, Bali", lat:-8.6858, lng:115.1653, desc:"リゾートウェア、ハンドメイドのシルバーアクセサリー、インテリア雑貨のショップ巡り。"},
+      {time:"14:00–16:00", icon:"💆", title:"【スパ1回目】街中ラグジュアリスパ", place:"Seminyak Spa, Bali", lat:-8.6858, lng:115.1653, desc:"施術時間120分。伝統のバリニーズ・ディープティシュー・マッサージで移動疲労を完全リセット。", reserve:true},
+      {time:"16:40–20:00", icon:"🌅", title:"ポテトヘッド・ビーチクラブ", place:"Potato Head Beach Club, Bali", lat:-8.6859, lng:115.1567, site:"https://seminyak.potatohead.co/feast/beach-club", desc:"海に面したデイベッドを確保。DJの音楽とプール越しの夕日を眺めながらディナー。", reserve:true}
+    ]
+  },
+  {
+    day:4, phase:"jungle", label:"Day 4", kicker:"ウブドへ", title:"ライステラス＆憧れのプールヴィラ",
+    sub:"内陸の緑豊かなウブドへ移動。本行程のクライマックスへ。",
+    items:[
+      {time:"10:00–11:30", icon:"🚗", title:"日本語チャーター車で移動", desc:"専属ドライバー付きの貸切車で、海のエリアから内陸ウブドへ。"},
+      {time:"12:00–14:00", icon:"🌾", title:"テガララン・ライステラス", place:"Tegallalang Rice Terrace, Bali", lat:-8.4312, lng:115.2788, site:"https://www.balinavi.com/miru/8/", desc:"世界遺産の棚田を望むレストランでナシゴレン／ミーゴレンのランチ。バリ・スイングで記念撮影。"},
+      {time:"15:00–18:00", icon:"🏊", title:"ウブド・プールヴィラ チェックイン", place:"Ubud, Bali", lat:-8.5069, lng:115.2625, desc:"本行程のクライマックス。プライベートプール付きヴィラで、誰にも邪魔されない寛ぎの時間。"},
+      {time:"18:30–21:00", icon:"👑", title:"ウブド王宮ディナー", place:"Ubud Palace, Bali", lat:-8.5064, lng:115.2625, desc:"伝統舞踊観賞付きレストラン、または静寂な渓谷レストランでオーガニックガストロノミー。", reserve:true}
+    ]
+  },
+  {
+    day:5, phase:"jungle", label:"Day 5", kicker:"ヴィラごもり", title:"フローティング朝食＆スパ2回目",
+    sub:"予算の最重要配分先。極上のヴィラとスパで完全に寛ぐ一日。",
+    items:[
+      {time:"08:30–10:00", icon:"🧺", title:"フローティングブレックファスト", desc:"プライベートプールに浮かぶバスケットで届く豪華朝食。ハネムーンの象徴的な体験。"},
+      {time:"10:00–13:30", icon:"📖", title:"完全なヴィラごもり", desc:"鳥の声と風の音だけが聞こえる空間で、午睡やプールでのリフレッシュを満喫。"},
+      {time:"14:00–17:00", icon:"🌸", title:"【スパ2回目】フラワーバス付き極上スパ", place:"Ubud Spa, Bali", lat:-8.5069, lng:115.2625, desc:"施術時間180分。アロマオイルマッサージ、ルルール（ハーブスクラブ）、生花のフラワーバス。", reserve:true},
+      {time:"19:00–21:30", icon:"🕯️", title:"ロマンチック・キャンドルディナー", desc:"ヴィラの庭園またはプライベートテラスに無数のキャンドルを灯した貸切ディナーコース。", reserve:true}
+    ]
+  },
+  {
+    day:"6–7", phase:"dusk", label:"Day 6–7", kicker:"お土産＆帰国", title:"ウブド市場＆ジンバランBBQ → 帰国",
+    sub:"最後の買い物とビーチBBQで旅を締めくくり、深夜便で帰国。",
+    items:[
+      {time:"11:00", icon:"🧳", title:"ヴィラチェックアウト", desc:"荷物をチャーター車に積み込み出発。"},
+      {time:"11:30–14:00", icon:"🛍️", title:"ウブド市場・モンキーフォレスト通り", place:"Ubud Market, Bali", lat:-8.5063, lng:115.2627, desc:"アタバッグ、天然石アクセサリー、バリコーヒー、ナチュラル石鹸のお買い物。"},
+      {time:"16:30–19:00", icon:"🦞", title:"ジンバラン・ビーチ（イカンバカール）", place:"Jimbaran Beach, Bali", lat:-8.7903, lng:115.1622, desc:"波打ち際のテーブルで新鮮なロブスターや魚の炭火焼きBBQ。夕日と波音で旅の締めくくり。", reserve:true},
+      {time:"20:30", icon:"🛫", title:"デンパサール空港（DPS）到着", desc:"チェックイン手続き、お土産最終チェック。"},
+      {time:"21:45–08:50", icon:"✈️", title:"SQ便（SIN経由）で日本帰国", desc:"深夜便で機内泊。7日目の朝〜午前に成田／関空へ帰国。", flight:true}
+    ]
+  }
+];
+
+const RISK = [
+  {level:"高", color:"#B5652E", tint:"#F7ECDF", title:"フライト遅延・欠航", body:"シンガポール／バリ間の乗り継ぎがタイト。<b>2時間以上の乗り継ぎ余裕</b>を持たせた便を選定済み。遅延時は航空会社アプリで即リブック、宿泊先へ到着遅延を連絡。海外旅行保険の遅延・欠航補償を出発前に確認。"},
+  {level:"高", color:"#B5652E", tint:"#F7ECDF", title:"パスポート紛失・盗難", body:"パスポートの写真ページを<b>スマホ内・クラウド・紙の3箇所</b>に保管。紛失時は現地警察で紛失届→在デンパサール日本国総領事館で渡航書発給（要予約・平日のみ）。"},
+  {level:"中", color:"#C99A2E", tint:"#FBF3DE", title:"体調不良・けが", body:"バリはデング熱・食あたりのリスクあり。海外旅行保険（キャッシュレス対応病院リスト）を事前確認。生水・氷は避け、常備薬（下痢止め・解熱剤・虫除け）を携行。"},
+  {level:"中", color:"#C99A2E", tint:"#FBF3DE", title:"雨季の天候", body:"バリは午後にスコールが多い時期。屋外プラン（ライステラス・ビーチクラブ）は<b>午前中に前倒し</b>できる余白を確保。雨天時はスパ・ヴィラごもりへ振替。"},
+  {level:"中", color:"#0E7C7B", tint:"#E7F3F1", title:"予約トラブル（スパ・レストラン）", body:"全予約の確認メール／バウチャーをスマホとプリントの両方で保持。現地に着いたら前日までに電話で再確認。満席時の代替店を各エリアで1軒ずつ把握しておく。"},
+  {level:"低", color:"#5B6560", tint:"#EDEDE8", title:"貴重品の盗難・置き忘れ", body:"ヴィラ・ホテルのセーフを必ず使用。現金・カードは分散携行し、ビーチクラブでは貴重品を身につけたまま入水しない。"},
+  {level:"低", color:"#5B6560", tint:"#EDEDE8", title:"現金・カードトラブル", body:"クレジットカードは<b>2枚以上を別々の場所</b>に携行。SGD・IDR双方を少額ずつ用意し、両替は空港よりも市中レートの良い両替所を利用。"}
+];
+
+const CHECKLIST = [
+  {title:"📄 書類・お金", items:[
+    "パスポート（残存有効期間6ヶ月以上）",
+    "航空券／eチケット控え（紙＋データ）",
+    "海外旅行保険証書・緊急連絡先控え",
+    "各種予約バウチャー（ホテル・スパ・ヴィラ）",
+    "クレジットカード（2枚以上・別々に携行）",
+    "現金（シンガポールドル／インドネシアルピア）"
+  ]},
+  {title:"🔌 デバイス・通信", items:[
+    "変換プラグ（シンガポール Type G／バリ Type C・F）",
+    "モバイルWi-Fiまたは現地SIM／eSIM",
+    "モバイルバッテリー・充電ケーブル",
+    "水中・防水対応スマホケース（ビーチクラブ用）"
+  ]},
+  {title:"🧴 健康・衛生", items:[
+    "日焼け止め（SPF高め）・虫除けスプレー",
+    "常備薬（下痢止め・解熱鎮痛剤・酔い止め）",
+    "除菌シート・絆創膏",
+    "生水を避け、ミネラルウォーターを携行"
+  ]},
+  {title:"👕 服装・持ち物", items:[
+    "水着（ヴィラ・ビーチクラブ用に2着）",
+    "羽織りもの（機内・ドーム内の冷房対策）",
+    "スパ・ディナー用のきれいめカジュアル",
+    "サンダル・歩きやすい靴",
+    "折りたたみ日傘・帽子・サングラス"
+  ]}
+];
+
+/* シンガポール／バリの立ち寄り先（ルートマップ用、訪問順） */
+const ROUTES = [
+  {key:"sg", title:"シンガポール区間", color:"var(--c-urban)", stops:[
+    "Jewel Changi Airport, Singapore","Bugis, Singapore","Lau Pa Sat, Singapore",
+    "Merlion Park, Singapore","Gardens by the Bay, Singapore","Maxwell Food Centre, Singapore",
+    "Haji Lane, Singapore","Marina Bay Sands, Singapore"
+  ]},
+  {key:"bali", title:"バリ島区間", color:"var(--c-jungle)", stops:[
+    "Seminyak Square, Bali","Potato Head Beach Club, Bali","Tegallalang Rice Terrace, Bali",
+    "Ubud, Bali","Ubud Palace, Bali","Ubud Market, Bali","Jimbaran Beach, Bali"
+  ]}
+];
+
+/* フリー素材（Unsplashライセンス / 商用可・帰属表示不要）の代表写真。
+   実際の場所そのものではなく雰囲気が近い写真です。差し替えは写真枠タップでいつでも可能。 */
+const PRESET_PHOTOS = {
+  "photo-0-2": "https://images.unsplash.com/photo-1740798562815-0ec387b6226a?fm=jpg&q=80&w=1200&auto=format&fit=crop", // Jewel Changi Airport
+  "photo-1-0": "https://images.unsplash.com/photo-1707412948209-e5143b6e2b49?fm=jpg&q=80&w=1200&auto=format&fit=crop", // Merlion Park
+  "photo-1-1": "https://images.unsplash.com/photo-1534038877177-cfe80b526a43?fm=jpg&q=80&w=1200&auto=format&fit=crop", // Gardens by the Bay
+  "photo-1-4": "https://images.unsplash.com/photo-1752859674210-fe7896af7f81?fm=jpg&q=80&w=1200&auto=format&fit=crop", // Marina Bay Sands
+  "photo-2-3": "https://images.unsplash.com/photo-1662950267280-0cdf5f7139b4?fm=jpg&q=80&w=1200&auto=format&fit=crop", // Potato Head Beach Club
+  "photo-3-1": "https://images.unsplash.com/photo-1559628233-eb1b1a45564b?fm=jpg&q=80&w=1200&auto=format&fit=crop", // Tegallalang Rice Terrace
+  "photo-3-2": "https://images.unsplash.com/photo-1759372945658-1e9f56e751bd?fm=jpg&q=80&w=1200&auto=format&fit=crop", // Ubud villa (image)
+  "photo-4-2": "https://images.unsplash.com/photo-1694967456324-bf77c9975132?fm=jpg&q=80&w=1200&auto=format&fit=crop", // Flower bath spa (image)
+  "photo-5-2": "https://images.unsplash.com/photo-1720673926729-9b024a269f48?fm=jpg&q=80&w=1200&auto=format&fit=crop"  // Jimbaran Beach (image)
+};
+
+const PHASE_COLOR = {
+  urban:{main:"#1E3A4C", tint:"#EAF0F1"},
+  ocean:{main:"#0E7C7B", tint:"#E7F3F1"},
+  jungle:{main:"#3E5B33", tint:"#EEF2E6"},
+  dusk:{main:"#B5652E", tint:"#F7ECDF"}
+};
+
+function mapUrl(place){
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place);
+}
+function routeUrl(stops){
+  const origin = encodeURIComponent(stops[0]);
+  const destination = encodeURIComponent(stops[stops.length-1]);
+  const waypoints = stops.slice(1,-1).map(s=>encodeURIComponent(s)).join('|');
+  let url = "https://www.google.com/maps/dir/?api=1&origin="+origin+"&destination="+destination;
+  if(waypoints) url += "&waypoints="+waypoints;
+  return url;
+}
+
+/* ============ 保存機能（このページを開いているClaudeアカウントに紐づく個人用ストレージ） ============ */
+const STORAGE_OK = (typeof window !== 'undefined' && window.storage && typeof window.storage.get === 'function');
+const LS_PREFIX = 'honeymoon-itinerary:';
+const LOCAL_STORAGE_OK = (function(){
+  try{ localStorage.setItem('__t__','1'); localStorage.removeItem('__t__'); return true; }
+  catch(e){ return false; }
+})();
+const PERSIST_OK = STORAGE_OK || LOCAL_STORAGE_OK;
+
+async function storageGet(key){
+  if(STORAGE_OK){
+    try{ const r = await window.storage.get(key, false); return r ? r.value : null; }
+    catch(e){ /* フォールバックへ */ }
+  }
+  if(LOCAL_STORAGE_OK){
+    try{ return localStorage.getItem(LS_PREFIX+key); }
+    catch(e){ return null; }
+  }
+  return null;
+}
+async function storageSet(key, val){
+  if(STORAGE_OK){
+    try{ await window.storage.set(key, val, false); return true; }
+    catch(e){ /* フォールバックへ */ }
+  }
+  if(LOCAL_STORAGE_OK){
+    try{ localStorage.setItem(LS_PREFIX+key, val); return true; }
+    catch(e){ return false; }
+  }
+  return false;
+}
+
+/* ============ パスワードロック ============ */
+const LOCK_PASSWORD = "yukinoyuta";
+async function initLock(){
+  const overlay = document.getElementById('lockOverlay');
+  const already = await storageGet('unlocked');
+  if(already === '1'){ overlay.classList.add('hidden'); return; }
+  const input = document.getElementById('lockInput');
+  const errorEl = document.getElementById('lockError');
+  async function tryUnlock(){
+    if(input.value === LOCK_PASSWORD){
+      overlay.classList.add('hidden');
+      await storageSet('unlocked', '1');
+    } else {
+      errorEl.textContent = 'パスワードが違います';
+      input.value = '';
+      input.focus();
+    }
+  }
+  document.getElementById('lockSubmit').addEventListener('click', tryUnlock);
+  input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') tryUnlock(); });
+}
+initLock();
+
+const tabbar = document.getElementById('tabbar');
+const daysEl = document.getElementById('days');
+const arcEl = document.getElementById('arc');
+
+DATA.forEach((d,i)=>{
+  const seg = document.createElement('div');
+  seg.className = 'arc-seg';
+  seg.style.background = i===0 ? '#fff' : 'rgba(255,255,255,.28)';
+  seg.dataset.index = i;
+  arcEl.appendChild(seg);
+});
+
+DATA.forEach((d,i)=>{
+  const tab = document.createElement('button');
+  tab.className = 'tab' + (i===0?' active':'');
+  tab.dataset.phase = d.phase;
+  tab.dataset.index = i;
+  tab.innerHTML = '<span class="d">'+d.label+'</span>'+d.kicker;
+  tab.addEventListener('click', ()=>showDay(i));
+  tabbar.appendChild(tab);
+
+  const panel = document.createElement('section');
+  panel.className = 'day' + (i===0?' active':'');
+  panel.dataset.phase = d.phase;
+  panel.dataset.index = i;
+
+  const color = PHASE_COLOR[d.phase];
+  let itemsHtml = '';
+  d.items.forEach((it,ii)=>{
+    const noteId = 'note-'+i+'-'+ii;
+    const mapHtml = it.place ? `<a class="maplink" style="--dot:${color.main}" href="${mapUrl(it.place)}" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        地図で見る</a>${it.site ? `<a class="sitelink" href="${it.site}" rel="noopener noreferrer">🌐 サイトを見る</a><button type="button" class="copybtn" data-copy="${it.site}">📋 URLコピー</button>` : ''}<div class="addr"><span class="lbl">住所：</span>${it.place}<button type="button" class="copybtn" data-copy="${it.place}">📋 コピー</button></div>` : '';
+    const badge = it.reserve ? '<span class="badge-reserve">要予約</span>' : '';
+    const photoId = 'photo-'+i+'-'+ii;
+    const preset = PRESET_PHOTOS[photoId];
+    const photoHtml = it.place ? `<div class="photo-frame" style="--dot:${color.main}">
+        <img class="photo-img" data-id="${photoId}" alt="${it.place}" ${preset ? `src="${preset}"` : ''} style="${preset ? '' : 'display:none'}" onerror="handlePhotoError(this)">
+        <div class="photo-placeholder" style="${preset ? 'display:none' : ''}">
+          <span class="ph-icon">🖼</span><span class="ph-text">タップして写真を追加</span><span class="ph-place">${it.place}</span>
+        </div>
+      </div>` : '';
+    itemsHtml += `<div class="item${it.flight?' flight':''}" style="--dot:${color.main}; --tint:${color.tint}">
+        <div class="dot"></div>
+        <div class="time">${it.time}<span class="localtag">現地時間</span></div>
+        <div class="card">
+          <div class="title-row"><span class="icon">${it.icon}</span>${it.title}${badge}</div>
+          ${photoHtml}
+          <p class="desc">${it.desc}</p>
+          ${mapHtml}<button class="notetoggle" data-note="${noteId}">✏️ メモ</button>
+          <div class="notebox" id="box-${noteId}">
+            <textarea id="${noteId}" placeholder="感想やリマインドを書き込めます…"></textarea>
+            <div class="savestate" id="state-${noteId}"></div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  panel.innerHTML = `
+    <div class="day-head">
+      <div class="day-kicker">${d.kicker}</div>
+      <div class="day-title">${d.title}</div>
+      <div class="day-sub">${d.sub}</div>
+    </div>
+    <div class="timeline">${itemsHtml}</div>
+  `;
+  daysEl.appendChild(panel);
+});
+
+function buildRiskPanel(){
+  let html = '<div class="day-head"><div class="day-kicker">危機管理</div><div class="day-title">リスク管理プラン</div><div class="day-sub">起こりうるトラブルと、その対策をあらかじめ確認しておきます。</div></div>';
+  RISK.forEach(r=>{
+    html += `<div class="risk-card" style="--risk-color:${r.color}; --risk-tint:${r.tint}">
+        <div class="risk-top"><span class="risk-badge">${r.level}</span>${r.title}</div>
+        <p class="risk-body">${r.body}</p>
+      </div>`;
+  });
+  return html;
+}
+
+function buildChecklistPanel(){
+  let html = '<div class="day-head"><div class="day-kicker">持ち物チェックリスト</div><div class="day-title">出発前の最終確認</div><div class="day-sub">タップしてチェックできます。チェック状態は自動保存されます。</div></div>';
+  CHECKLIST.forEach((group,gi)=>{
+    html += `<div class="check-group"><div class="check-group-title">${group.title}</div><ul class="check-list">`;
+    group.items.forEach((it,ii)=>{
+      const id = 'chk-'+gi+'-'+ii;
+      html += `<li><input type="checkbox" id="${id}" data-key="checklist:${gi}-${ii}"><label for="${id}">${it}</label></li>`;
+    });
+    html += '</ul></div>';
+  });
+  return html;
+}
+
+const MAP_POINTS = [];
+DATA.forEach((d)=>{
+  const color = PHASE_COLOR[d.phase];
+  d.items.forEach((it)=>{
+    if(it.place && it.lat && it.lng){
+      MAP_POINTS.push({ title: it.title, place: it.place, lat: it.lat, lng: it.lng, color: color.main, site: it.site || null });
+    }
+  });
+});
+
+function buildMapPanel(){
+  return `<div class="day-head"><div class="day-kicker">全体マップ</div><div class="day-title">シンガポール＆バリ島 全スポット</div><div class="day-sub">ピンをタップすると、Googleマップまたは参考サイトを開く選択肢が表示されます。</div></div>
+    <div class="worldmap-wrap">
+      <div id="worldmap"></div>
+      <div class="map-legend">
+        <span><span class="dot" style="background:${PHASE_COLOR.urban.main}"></span>シンガポール</span>
+        <span><span class="dot" style="background:${PHASE_COLOR.ocean.main}"></span>スミニャック</span>
+        <span><span class="dot" style="background:${PHASE_COLOR.jungle.main}"></span>ウブド</span>
+      </div>
+    </div>`;
+}
+
+let worldMap = null;
+function initWorldMap(){
+  if(worldMap || typeof L === 'undefined') return;
+  worldMap = L.map('worldmap', { scrollWheelZoom:false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a>'
+  }).addTo(worldMap);
+
+  const markers = [];
+  MAP_POINTS.forEach(p=>{
+    const icon = L.divIcon({
+      className: '',
+      html: `<svg width="32" height="32" viewBox="0 0 24 24" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">
+               <path d="M12 2C7.6 2 4 5.6 4 10c0 5.5 7 12 7.3 12.3.2.2.5.3.7.3s.5-.1.7-.3C13 22 20 15.5 20 10c0-4.4-3.6-8-8-8z" fill="${p.color}"/>
+               <circle cx="12" cy="10" r="3.4" fill="#fff"/>
+             </svg>`,
+      iconSize:[32,32], iconAnchor:[16,32], popupAnchor:[0,-30]
+    });
+    const marker = L.marker([p.lat, p.lng], {icon}).addTo(worldMap);
+    const siteBtn = p.site ? `<a class="site" href="${p.site}" rel="noopener noreferrer">🌐 サイトを見る</a><button type="button" class="copybtn" data-copy="${p.site}" style="width:100%">📋 サイトURLをコピー</button>` : '';
+    marker.bindPopup(
+      `<div class="popup-title">${p.title}</div>
+       <div class="popup-actions">
+         <a class="maps" href="${mapUrl(p.place)}" rel="noopener noreferrer">🗺 Googleマップで開く</a>
+         <button type="button" class="copybtn" data-copy="${p.place}" style="width:100%">📋 住所をコピー</button>
+         ${siteBtn}
+       </div>`
+    );
+    markers.push(marker);
+  });
+
+  const group = L.featureGroup(markers);
+  worldMap.fitBounds(group.getBounds().pad(0.35));
+}
+
+function buildRoutePanel(){
+  let html = '<div class="day-head"><div class="day-kicker">ルートマップ</div><div class="day-title">全体の立ち寄り先</div><div class="day-sub">エリアごとの訪問順。ボタンでGoogleマップの複数地点ルートを開きます。</div></div>';
+  ROUTES.forEach(r=>{
+    let items = '';
+    r.stops.forEach((s,i)=>{
+      items += `<li><span class="num" style="border-color:${r.color}">${i+1}</span><span style="flex:1"><a class="maplink" style="--dot:${r.color}; margin:0;" href="${mapUrl(s)}" rel="noopener noreferrer">${s.replace(/, (Singapore|Bali)$/,'')}</a><div class="addr">${s}<button type="button" class="copybtn" data-copy="${s}">📋 コピー</button></div></span></li>`;
+    });
+    html += `<div class="route-section">
+        <h3 style="color:${r.color}">${r.title}</h3>
+        <p class="route-hint">${r.stops.length}箇所を訪問順に表示</p>
+        <ul class="route-list">${items}</ul>
+        <a class="routebtn" href="${routeUrl(r.stops)}" rel="noopener noreferrer">🗺 この区間をルートで開く</a>
+      </div>`;
+  });
+  return html;
+}
+
+const EXTRAS = [
+  {key:"map", label:"マップ", kicker:"Map", build:buildMapPanel},
+  {key:"route", label:"ルートマップ", kicker:"Route", build:buildRoutePanel},
+  {key:"risk", label:"危機管理", kicker:"Risk", build:buildRiskPanel},
+  {key:"checklist", label:"持ち物", kicker:"Checklist", build:buildChecklistPanel}
+];
+
+EXTRAS.forEach((ex,j)=>{
+  const idx = DATA.length + j;
+
+  const tab = document.createElement('button');
+  tab.className = 'tab';
+  tab.dataset.phase = 'utility';
+  tab.dataset.index = idx;
+  tab.innerHTML = '<span class="d">'+ex.kicker+'</span>'+ex.label;
+  tab.addEventListener('click', ()=>showDay(idx));
+  tabbar.appendChild(tab);
+
+  const panel = document.createElement('section');
+  panel.className = 'day';
+  panel.dataset.phase = 'utility';
+  panel.dataset.index = idx;
+  panel.dataset.key = ex.key;
+  panel.innerHTML = ex.build();
+  daysEl.appendChild(panel);
+});
+
+function showDay(i){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', +t.dataset.index===i));
+  document.querySelectorAll('.day').forEach(p=>p.classList.toggle('active', +p.dataset.index===i));
+  if(i < DATA.length){
+    document.querySelectorAll('.arc-seg').forEach(s=>{
+      s.style.background = +s.dataset.index<=i ? '#fff' : 'rgba(255,255,255,.28)';
+    });
+  }
+  const shown = document.querySelector('.day.active');
+  if(shown && shown.dataset.key === 'map'){
+    setTimeout(()=>{ initWorldMap(); if(worldMap) worldMap.invalidateSize(); }, 60);
+  }
+  document.querySelector('.tabbar-wrap').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ============ 住所コピー（地図が開けない環境向けの保険） ============ */
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(()=>true).catch(()=>fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function fallbackCopy(text){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.copybtn');
+  if(!btn) return;
+  copyText(btn.dataset.copy).then((ok)=>{
+    const original = btn.textContent;
+    btn.textContent = ok ? '✓ コピーしました' : '選択してコピーしてください';
+    btn.classList.toggle('done', !!ok);
+    setTimeout(()=>{ btn.textContent = original; btn.classList.remove('done'); }, 2000);
+  });
+});
+
+/* ============ 写真プレースホルダー：タップして画像URLを登録 ============ */
+function handlePhotoError(img){
+  img.style.display = 'none';
+  const frame = img.closest('.photo-frame');
+  frame.querySelector('.photo-placeholder').style.display = 'flex';
+}
+document.addEventListener('click', (e)=>{
+  const frame = e.target.closest('.photo-frame');
+  if(!frame) return;
+  const img = frame.querySelector('.photo-img');
+  const current = (img.src && img.src.indexOf('http')===0) ? img.src : '';
+  const url = prompt('この写真の画像URLを入力してください\n（Googleフォト／Instagram等の「公開リンク」、または画像を右クリック→「画像アドレスをコピー」したもの）', current);
+  if(url === null) return;
+  if(url.trim() === ''){
+    img.removeAttribute('src'); img.style.display = 'none';
+    frame.querySelector('.photo-placeholder').style.display = 'flex';
+    storageSet('photo:'+img.dataset.id, '');
+    return;
+  }
+  img.src = url.trim();
+  img.style.display = 'block';
+  frame.querySelector('.photo-placeholder').style.display = 'none';
+  storageSet('photo:'+img.dataset.id, url.trim());
+});
+
+/* ============ メモ：開閉＋自動保存 ============ */
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.notetoggle');
+  if(!btn) return;
+  const id = btn.dataset.note;
+  document.getElementById('box-'+id).classList.toggle('open');
+});
+
+document.addEventListener('input', (e)=>{
+  if(e.target.matches('.notebox textarea')){
+    const id = e.target.id;
+    const stateEl = document.getElementById('state-'+id);
+    clearTimeout(e.target._saveTimer);
+    stateEl.textContent = PERSIST_OK ? '入力中…' : '';
+    e.target._saveTimer = setTimeout(async ()=>{
+      const ok = await storageSet('note:'+id, e.target.value);
+      stateEl.textContent = ok ? '✓ 保存済み' : (PERSIST_OK ? '' : '※このページを開いた環境では保存できません');
+    }, 500);
+  }
+  if(e.target.matches('.check-list input[type="checkbox"]')){
+    storageSet(e.target.dataset.key, e.target.checked ? '1' : '');
+  }
+});
+
+/* 保存済みメモ・チェック状態の復元 */
+async function restoreState(){
+  const notes = document.querySelectorAll('.notebox textarea');
+  for(const ta of notes){
+    const v = await storageGet('note:'+ta.id);
+    if(v){ ta.value = v; document.getElementById('box-'+ta.id).classList.add('open'); }
+  }
+  const checks = document.querySelectorAll('.check-list input[type="checkbox"]');
+  for(const cb of checks){
+    const v = await storageGet(cb.dataset.key);
+    if(v === '1') cb.checked = true;
+  }
+  const photos = document.querySelectorAll('.photo-img');
+  for(const img of photos){
+    const v = await storageGet('photo:'+img.dataset.id);
+    if(v){
+      img.src = v; img.style.display = 'block';
+      img.closest('.photo-frame').querySelector('.photo-placeholder').style.display = 'none';
+    } else if(v === ''){
+      // user explicitly cleared a photo — keep placeholder even if a preset exists
+      img.removeAttribute('src'); img.style.display = 'none';
+      img.closest('.photo-frame').querySelector('.photo-placeholder').style.display = 'flex';
+    }
+  }
+  const footer = document.getElementById('footer');
+  footer.textContent = PERSIST_OK
+    ? '地名をタップするとGoogleマップが開きます／写真・メモ・チェックリストはこのブラウザ（またはアカウント）に自動保存されます'
+    : '地名をタップするとGoogleマップが開きます／この環境では保存機能が利用できないため、写真・メモ・チェックはページを閉じると消えます';
+}
+restoreState();
+
+/* ============ カウントダウン ============ */
+function renderCountdown(){
+  const el = document.getElementById('countdown');
+  if(!DEPARTURE_DATE){
+    el.innerHTML = '<span class="note">出発日が未設定です（教えていただければ反映します）</span>';
+    return;
+  }
+  const now = new Date();
+  const diff = DEPARTURE_DATE - now;
+  const tripEnd = new Date(DEPARTURE_DATE.getTime() + 7*24*60*60*1000);
+  if(diff > 0){
+    const days = Math.floor(diff/86400000);
+    const hours = Math.floor((diff%86400000)/3600000);
+    el.innerHTML = `<span class="num">${days}</span><span class="unit">日</span><span class="num" style="font-size:.6em">${hours}</span><span class="unit">時間</span><span class="note">出発まで</span>`;
+  } else if(now < tripEnd){
+    el.innerHTML = `<span class="num">✈</span><span class="unit">ただいま旅行中です</span>`;
+  } else {
+    el.innerHTML = `<span class="unit">おかえりなさい。良い旅でしたか？</span>`;
+  }
+}
+renderCountdown();
+if(DEPARTURE_DATE) setInterval(renderCountdown, 60000);
+
+/* ============ 時差クロック（日本 / 現地=シンガポール・バリ、共にUTC+8） ============ */
+function renderClocks(){
+  const now = new Date();
+  const jst = new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'}).format(now);
+  const local = new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Singapore',hour:'2-digit',minute:'2-digit'}).format(now);
+  document.getElementById('clocks').innerHTML =
+    `<span>🇯🇵 日本 <b>${jst}</b></span><span>🇸🇬🇮🇩 現地 <b>${local}</b>（−1時間）</span>`;
+}
+renderClocks();
+setInterval(renderClocks, 30000);
+</script>
+</body>
+</html>
